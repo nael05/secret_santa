@@ -4,6 +4,15 @@ const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const http = require("node:http");
+const {
+  adminTokenMatches,
+  createAssignments,
+  hashToken,
+  participantToken: createParticipantToken,
+  randomToken,
+  tokensMatch,
+  validateText,
+} = require("./shared");
 
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.resolve(ROOT, "..", "secret-santa-data");
@@ -22,30 +31,8 @@ let database;
 let signingKey;
 let writeQueue = Promise.resolve();
 
-function randomToken(bytes) {
-  return crypto.randomBytes(bytes).toString("base64url");
-}
-
-function hashToken(token) {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
 function participantToken(organizerId, participantId) {
-  return crypto.createHmac("sha256", signingKey)
-    .update(organizerId + ":" + participantId)
-    .digest("base64url");
-}
-
-function tokensMatch(left, right) {
-  const leftHash = Buffer.from(hashToken(left), "hex");
-  const rightHash = Buffer.from(hashToken(right), "hex");
-  return crypto.timingSafeEqual(leftHash, rightHash);
-}
-
-function adminTokenMatches(token, storedHash) {
-  const actualHash = Buffer.from(hashToken(token), "hex");
-  const expectedHash = Buffer.from(storedHash, "hex");
-  return expectedHash.length === actualHash.length && crypto.timingSafeEqual(actualHash, expectedHash);
+  return createParticipantToken(signingKey, organizerId, participantId);
 }
 
 async function persistDatabase() {
@@ -105,32 +92,6 @@ function authorizeOrganizer(request, organizerId) {
     return null;
   }
   return organizer;
-}
-
-function createAssignments(participants) {
-  for (let attempt = 0; attempt < 10000; attempt += 1) {
-    const recipients = participants.slice();
-    for (let index = recipients.length - 1; index > 0; index -= 1) {
-      const otherIndex = crypto.randomInt(index + 1);
-      [recipients[index], recipients[otherIndex]] = [recipients[otherIndex], recipients[index]];
-    }
-    if (participants.every(function (giver, index) {
-      return giver.id !== recipients[index].id;
-    })) {
-      return participants.map(function (giver, index) {
-        return { giverId: giver.id, recipientId: recipients[index].id };
-      });
-    }
-  }
-  throw new Error("Could not generate a valid draw.");
-}
-
-function validateText(value, label, maxLength, optional) {
-  if (optional && (value === undefined || value === null || value === "")) return "";
-  if (typeof value !== "string" || !value.trim() || value.length > maxLength) {
-    throw Object.assign(new Error(label + " is invalid."), { statusCode: 400 });
-  }
-  return value.trim();
 }
 
 function organizerResponse(organizer) {
