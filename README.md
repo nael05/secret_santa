@@ -1,38 +1,53 @@
 # Secret Santa
 
-A lightweight, dependency-free web app for organizing a Secret Santa gift exchange. Add participants, set the theme, budget, exchange date, and custom rules, then create a unique private link for each participant.
+A lightweight Secret Santa app for running multiple gift exchanges. Create an event for each occasion, choose its participants and rules, and share one permanent personal link per participant. Each link shows all of that person's current and future events.
 
 ## Features
 
-- Add and remove participants; duplicate names are rejected.
-- Set an optional theme, gift budget, exchange date, and custom rules.
+- Create and manage multiple events with separate participant lists, themes, budgets, dates, and custom rules.
+- Reuse a participant across events while keeping one personal link for them.
 - Randomly assign each participant to someone else. No one is assigned to themselves.
-- Generate a separate, unguessable link for every participant.
-- Reveal the recipient and exchange rules on the participant's page.
-- Copy an individual link or all links at once.
-- Keep generated links in the browser so they are available after a reload.
-- Responsive layout for desktop and mobile.
+- Reveal each event's recipient only when the participant chooses to open that draw.
+- Keep assignments on the server instead of exposing them in participant links.
+- Copy an individual participant link or all links at once.
+- Responsive interface for desktop and mobile.
 
 ## Run locally
 
-The app is static and requires no dependencies. Start a local web server from the project directory:
+Requires Node.js 20 or later. No third-party packages are needed.
 
 ```powershell
-python -m http.server 8000
+npm start
 ```
 
-Open <http://localhost:8000> in your browser. A secure context (`localhost` or HTTPS) is required for the Web Crypto API used to generate and encrypt links.
+Open <http://localhost:3000>. The server creates its private data directory next to the project folder by default. To choose another location, set `DATA_DIR` before starting the server.
 
-## Deploy to GitHub Pages
+Run the automated tests with:
 
-1. Push the project files to the `main` branch of your GitHub repository.
-2. Open **Settings → Pages** in the repository.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Choose the `main` branch and the `/(root)` folder, then save.
-5. Once deployment is complete, open the HTTPS URL provided by GitHub Pages and create your draw there.
+```powershell
+npm test
+```
 
-Share each link privately with the participant whose name appears beside it. Each link opens directly to that participant's reveal page.
+## Deploy
 
-## Privacy note
+This app requires a Node.js server and persistent storage. **GitHub Pages alone cannot run the backend** or preserve event data.
 
-This is a static, client-side app; it does not use a server. Each link contains its participant's assignment encrypted with AES-GCM, but the decryption key is also included in that link. The app does not display assignments on the organizer page, but the person who creates the draw could discover them by inspecting or opening the links. To prevent the organizer from accessing the assignments, a backend would be required to store the draw and reveal each assignment only to the holder of its token.
+For example, to deploy on Render:
+
+1. Push the project to a GitHub repository and create a Render **Web Service** from it.
+2. Select the Node runtime, set the build command to `npm install`, and the start command to `npm start`.
+3. Add a persistent disk to the service, mounted at `/var/data`.
+4. Add the environment variable `DATA_DIR=/var/data`.
+5. Deploy and use the HTTPS URL provided by Render.
+
+Keep the persistent disk attached. It stores all events and the signing key used to validate personal links. Losing or replacing that disk invalidates participant links and deletes the event data.
+
+## Sharing links
+
+Add each participant to the organizer's people list once. Select the people joining each event, configure that event's rules, and create its draw. The same personal link will show that participant's events, including any events added later. Send each link privately to the matching participant.
+
+The organizer's management session is saved in that browser's local storage. Use the same browser to manage events and copy participant links.
+
+## Privacy
+
+Assignments are stored on the backend and are not included in the participant's link or in the event list response. The recipient for an event is returned only when its participant link requests that specific reveal. Anyone who obtains a participant's private link can access that participant's events and reveal their assignments, so share links privately.

@@ -837,8 +837,197 @@ input::placeholder {
   }
 }
 
+.dashboard {
+  display: grid;
+  gap: 18px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.people-card,
+.event-form-card,
+.events-card,
+.links-card {
+  min-width: 0;
+  padding: 21px 23px;
+  background: var(--card);
+}
+
+.event-form-card form .field-grid {
+  gap: 12px;
+}
+
+.event-form-card .card-heading,
+.people-card .card-heading,
+.events-card .card-heading {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  color: #47574d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.event-participant-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-participant-list label {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid #e8e9df;
+  border-radius: 20px;
+  background: #f8f8f4;
+  color: #536157;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.event-participant-list input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.event-submit {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+.event-submit span {
+  margin-left: auto;
+  font-size: 16px;
+}
+
+.events-card {
+  scroll-margin-top: 20px;
+}
+
+.events-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #eae8df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.event-summary {
+  min-width: 0;
+}
+
+.event-summary h3 {
+  margin: 0 0 4px;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 15px;
+}
+
+.event-summary p {
+  margin: 2px 0 0;
+  color: #858b83;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.event-count-pill {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-radius: 20px;
+  background: #f2f3ed;
+  color: #68756c;
+  font-size: 9px;
+}
+
+.links-card .links-toolbar {
+  margin: 0 0 13px;
+}
+
+.links-card .links-toolbar h3 {
+  margin: 0 0 4px;
+}
+
+.links-card .organizer-footer {
+  justify-content: flex-start;
+}
+
+.participant-events {
+  display: grid;
+  gap: 13px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.participant-event-card {
+  padding: 18px;
+  border: 1px solid #eae8df;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.participant-event-heading h2 {
+  margin: 0 0 5px;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.participant-event-heading p {
+  margin: 0;
+  color: #858b83;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.participant-event-card .reveal-button {
+  margin-top: 14px;
+}
+
+.participant-event-card .reveal-result {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.participant-event-card .reveal-rules {
+  text-align: left;
+}
+
 @media (max-width: 760px) {
   .organizer-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid {
     grid-template-columns: 1fr;
   }
 

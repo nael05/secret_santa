@@ -26,19 +26,19 @@
         <section class="hero" aria-labelledby="page-title">
           <div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span> LA MAGIE EST DANS LE MYSTÈRE</div>
           <h1 id="page-title">Un cadeau pour quelqu’un.<br><span>Un secret pour tout le monde.</span></h1>
-          <p class="hero-copy">Ajoutez votre bande, fixez les règles et laissez le hasard faire le reste. Chaque personne recevra son propre lien secret.</p>
+          <p class="hero-copy">Organisez plusieurs échanges, fixez les règles de chacun et partagez un lien personnel qui rassemble tous les tirages de chaque personne.</p>
         </section>
 
         <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-        <section id="organizer-view" class="organizer-layout" aria-label="Configuration du Secret Santa">
-          <div class="form-column">
-            <section class="card participants-card">
+        <section id="organizer-view" class="dashboard" aria-label="Gestion des événements">
+          <div class="dashboard-grid">
+            <section class="card people-card">
               <div class="card-heading">
                 <div class="step-number">01</div>
                 <div>
-                  <h2>Qui participe ?</h2>
-                  <p>Les personnes qui recevront leur petit secret.</p>
+                  <h2>Vos participants</h2>
+                  <p>Ajoutez chaque personne une seule fois.</p>
                 </div>
                 <span id="participant-count" class="count-pill">0 personne</span>
               </div>
@@ -48,85 +48,85 @@
                 <button class="button button-dark" type="submit"><span aria-hidden="true">＋</span> Ajouter</button>
               </form>
               <ul id="participant-list" class="participant-list" aria-label="Liste des participants"></ul>
-              <p id="participant-empty" class="empty-hint">Votre liste est encore vide. Ajoutez au moins 2 personnes pour commencer.</p>
+              <p id="participant-empty" class="empty-hint">Ajoutez des personnes pour commencer votre premier événement.</p>
             </section>
 
-            <section class="card rules-card">
+            <section class="card event-form-card">
               <div class="card-heading">
                 <div class="step-number">02</div>
                 <div>
-                  <h2>Les règles du jeu</h2>
-                  <p>Un cadre sympa, à votre façon.</p>
+                  <h2>Créer un événement</h2>
+                  <p>Chaque tirage possède ses propres règles.</p>
                 </div>
               </div>
-              <div class="field-grid">
-                <div class="field">
-                  <label for="theme">Le thème</label>
-                  <input id="theme" type="text" maxlength="100" placeholder="Ex. fait main, cocooning…">
-                </div>
-                <div class="field">
-                  <label for="budget">Le budget par cadeau</label>
-                  <div class="input-with-suffix">
-                    <input id="budget" type="number" min="0" max="100000" step="1" placeholder="20" inputmode="decimal">
-                    <span>€ max.</span>
+              <form id="event-form">
+                <div class="field-grid">
+                  <div class="field field-full">
+                    <label for="event-name">Nom de l’événement</label>
+                    <input id="event-name" type="text" maxlength="100" placeholder="Ex. Noël en famille" required>
+                  </div>
+                  <div class="field">
+                    <label for="theme">Le thème <span class="optional-label">facultatif</span></label>
+                    <input id="theme" type="text" maxlength="100" placeholder="Ex. fait main">
+                  </div>
+                  <div class="field">
+                    <label for="budget">Budget maximum</label>
+                    <div class="input-with-suffix">
+                      <input id="budget" type="number" min="0" max="100000" step="1" placeholder="20" inputmode="numeric">
+                      <span>€</span>
+                    </div>
+                  </div>
+                  <div class="field field-full">
+                    <label for="event-date">Date de l’échange <span class="optional-label">facultatif</span></label>
+                    <input id="event-date" type="date">
+                  </div>
+                  <div class="field field-full">
+                    <label for="rule-input">Règles supplémentaires <span class="optional-label">facultatif</span></label>
+                    <div id="rule-form" class="inline-form rule-entry">
+                      <input id="rule-input" type="text" maxlength="160" placeholder="Ex. cadeau fait main" autocomplete="off">
+                      <button class="button button-light" type="button">Ajouter</button>
+                    </div>
+                    <ul id="rule-list" class="rule-list" aria-label="Règles supplémentaires"></ul>
+                  </div>
+                  <div class="field field-full">
+                    <span class="field-label">Qui participe à cet événement ?</span>
+                    <ul id="event-participant-list" class="event-participant-list" aria-label="Choisir les participants"></ul>
+                    <p id="event-participant-empty" class="empty-hint">Ajoutez d’abord vos participants à gauche.</p>
                   </div>
                 </div>
-                <div class="field field-full">
-                  <label for="event-date">La date de l’échange <span class="optional-label">facultatif</span></label>
-                  <input id="event-date" type="date">
-                </div>
-                <div class="field field-full">
-                  <label for="rule-input">Vos règles en plus <span class="optional-label">facultatif</span></label>
-                  <form id="rule-form" class="inline-form rule-entry">
-                    <input id="rule-input" type="text" maxlength="160" placeholder="Ex. pas de cadeaux emballés dans du plastique" autocomplete="off">
-                    <button class="button button-light" type="submit">Ajouter</button>
-                  </form>
-                  <ul id="rule-list" class="rule-list" aria-label="Règles supplémentaires"></ul>
-                </div>
-              </div>
+                <button id="draw-button" class="button button-accent event-submit" type="submit" disabled>
+                  Créer l’événement et lancer le tirage <span aria-hidden="true">↗</span>
+                </button>
+              </form>
             </section>
           </div>
 
-          <aside class="draw-card">
-            <div class="draw-art" aria-hidden="true">
-              <span class="spark spark-one">✦</span>
-              <span class="spark spark-two">✳</span>
-              <span class="gift">🎁</span>
-              <span class="spark spark-three">✧</span>
+          <section class="card events-card">
+            <div class="card-heading">
+              <div class="step-number">03</div>
+              <div>
+                <h2>Vos événements</h2>
+                <p>Les règles et la liste des participants sont propres à chaque tirage.</p>
+              </div>
+              <span id="event-count" class="count-pill">0 événement</span>
             </div>
-            <div class="draw-card-copy">
-              <span class="draw-kicker">LE GRAND MOMENT</span>
-              <h2>Prêt·e à semer<br>un peu de magie ?</h2>
-              <p>Le tirage est aléatoire. Personne ne tombe sur soi-même, et les associations restent cachées.</p>
-              <button id="draw-button" class="button button-accent button-draw" type="button" disabled>
-                Faire le tirage <span aria-hidden="true">↗</span>
-              </button>
-              <p class="privacy-note"><span aria-hidden="true">♧</span> Aucun résultat ne s’affichera ici.</p>
-            </div>
-          </aside>
-        </section>
+            <ul id="events-list" class="events-list" aria-label="Événements créés"></ul>
+            <p id="events-empty" class="empty-hint">Vos événements apparaîtront ici après le premier tirage.</p>
+          </section>
 
-        <section id="links-view" class="links-view" aria-labelledby="links-title" hidden>
-          <div class="success-banner">
-            <span class="success-icon" aria-hidden="true">✦</span>
-            <div>
-              <p class="success-kicker">LE TIRAGE EST FAIT</p>
-              <h2 id="links-title">Les secrets sont bien gardés.</h2>
-              <p>Copiez le lien de chacun et envoyez-le-lui en privé. Son cadeau n’apparaîtra qu’en ouvrant son lien.</p>
+          <section class="card links-card">
+            <div class="links-toolbar">
+              <div>
+                <h3>Les liens personnels</h3>
+                <p>Un lien permanent par personne, pour tous ses événements.</p>
+              </div>
+              <button id="copy-all-button" class="button button-light" type="button" disabled>Copier tous les liens</button>
             </div>
-          </div>
-          <div class="links-toolbar">
-            <div>
-              <h3>Les liens à partager</h3>
-              <p id="links-subtitle">Un lien personnel par participant.</p>
+            <ul id="links-list" class="links-list" aria-label="Liens personnels des participants"></ul>
+            <div class="organizer-footer">
+              <p><span aria-hidden="true">♧</span> Chaque personne retrouve ses tirages actuels et futurs avec le même lien.</p>
             </div>
-            <button id="copy-all-button" class="button button-light" type="button">Copier tous les liens</button>
-          </div>
-          <ul id="links-list" class="links-list" aria-label="Liens secrets des participants"></ul>
-          <div class="organizer-footer">
-            <p><span aria-hidden="true">♧</span> Le site ne révèle aucune association. Gardez ces liens privés et envoyez chacun au bon destinataire.</p>
-            <button id="new-draw-button" class="text-button" type="button">Créer un nouveau tirage</button>
-          </div>
+          </section>
         </section>
 
         <section id="reveal-view" class="reveal-view" aria-labelledby="reveal-title" hidden>
@@ -135,12 +135,8 @@
             <p class="reveal-kicker">TON SECRET SANTA</p>
             <h1 id="reveal-title">Chut… c’est ton secret.</h1>
             <p id="reveal-intro" class="reveal-intro"></p>
-            <button id="reveal-button" class="button button-accent reveal-button" type="button">Découvrir mon tirage <span aria-hidden="true">✦</span></button>
-            <div id="reveal-result" class="reveal-result" hidden>
-              <p>Tu offres un cadeau à…</p>
-              <div id="recipient-name" class="recipient-name"></div>
-              <div id="reveal-rules" class="reveal-rules"></div>
-            </div>
+            <ul id="participant-events" class="participant-events" aria-label="Tes événements Secret Santa"></ul>
+            <p id="participant-events-empty" class="empty-hint" hidden>Aucun tirage n’est encore associé à ce lien.</p>
             <p class="reveal-reminder">Garde le secret jusqu’au grand jour 🤫</p>
           </div>
         </section>
