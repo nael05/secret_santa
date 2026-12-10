@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <meta name="description" content="Organisez un Secret Santa, préparez les règles et partagez un lien secret avec chaque participant.">
+    <title>Le Secret Santa — Le tirage qui garde le secret</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Le Secret Santa, accueil">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>le secret santa</span>
+        </a>
+        <span class="topbar-note"><span class="lock-icon" aria-hidden="true">⌑</span> Un tirage, mille surprises</span>
+      </header>
+
+      <main id="app">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span> LA MAGIE EST DANS LE MYSTÈRE</div>
+          <h1 id="page-title">Un cadeau pour quelqu’un.<br><span>Un secret pour tout le monde.</span></h1>
+          <p class="hero-copy">Ajoutez votre bande, fixez les règles et laissez le hasard faire le reste. Chaque personne recevra son propre lien secret.</p>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <section id="organizer-view" class="organizer-layout" aria-label="Configuration du Secret Santa">
+          <div class="form-column">
+            <section class="card participants-card">
+              <div class="card-heading">
+                <div class="step-number">01</div>
+                <div>
+                  <h2>Qui participe ?</h2>
+                  <p>Les personnes qui recevront leur petit secret.</p>
+                </div>
+                <span id="participant-count" class="count-pill">0 personne</span>
+              </div>
+              <form id="participant-form" class="inline-form">
+                <label class="sr-only" for="participant-name">Nom du participant</label>
+                <input id="participant-name" name="name" type="text" maxlength="60" placeholder="Ex. Camille" autocomplete="off" required>
+                <button class="button button-dark" type="submit"><span aria-hidden="true">＋</span> Ajouter</button>
+              </form>
+              <ul id="participant-list" class="participant-list" aria-label="Liste des participants"></ul>
+              <p id="participant-empty" class="empty-hint">Votre liste est encore vide. Ajoutez au moins 2 personnes pour commencer.</p>
+            </section>
+
+            <section class="card rules-card">
+              <div class="card-heading">
+                <div class="step-number">02</div>
+                <div>
+                  <h2>Les règles du jeu</h2>
+                  <p>Un cadre sympa, à votre façon.</p>
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="theme">Le thème</label>
+                  <input id="theme" type="text" maxlength="100" placeholder="Ex. fait main, cocooning…">
+                </div>
+                <div class="field">
+                  <label for="budget">Le budget par cadeau</label>
+                  <div class="input-with-suffix">
+                    <input id="budget" type="number" min="0" max="100000" step="1" placeholder="20" inputmode="decimal">
+                    <span>€ max.</span>
+                  </div>
+                </div>
+                <div class="field field-full">
+                  <label for="event-date">La date de l’échange <span class="optional-label">facultatif</span></label>
+                  <input id="event-date" type="date">
+                </div>
+                <div class="field field-full">
+                  <label for="rule-input">Vos règles en plus <span class="optional-label">facultatif</span></label>
+                  <form id="rule-form" class="inline-form rule-entry">
+                    <input id="rule-input" type="text" maxlength="160" placeholder="Ex. pas de cadeaux emballés dans du plastique" autocomplete="off">
+                    <button class="button button-light" type="submit">Ajouter</button>
+                  </form>
+                  <ul id="rule-list" class="rule-list" aria-label="Règles supplémentaires"></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="draw-card">
+            <div class="draw-art" aria-hidden="true">
+              <span class="spark spark-one">✦</span>
+              <span class="spark spark-two">✳</span>
+              <span class="gift">🎁</span>
+              <span class="spark spark-three">✧</span>
+            </div>
+            <div class="draw-card-copy">
+              <span class="draw-kicker">LE GRAND MOMENT</span>
+              <h2>Prêt·e à semer<br>un peu de magie ?</h2>
+              <p>Le tirage est aléatoire. Personne ne tombe sur soi-même, et les associations restent cachées.</p>
+              <button id="draw-button" class="button button-accent button-draw" type="button" disabled>
+                Faire le tirage <span aria-hidden="true">↗</span>
+              </button>
+              <p class="privacy-note"><span aria-hidden="true">♧</span> Aucun résultat ne s’affichera ici.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section id="links-view" class="links-view" aria-labelledby="links-title" hidden>
+          <div class="success-banner">
+            <span class="success-icon" aria-hidden="true">✦</span>
+            <div>
+              <p class="success-kicker">LE TIRAGE EST FAIT</p>
+              <h2 id="links-title">Les secrets sont bien gardés.</h2>
+              <p>Copiez le lien de chacun et envoyez-le-lui en privé. Son cadeau n’apparaîtra qu’en ouvrant son lien.</p>
+            </div>
+          </div>
+          <div class="links-toolbar">
+            <div>
+              <h3>Les liens à partager</h3>
+              <p id="links-subtitle">Un lien personnel par participant.</p>
+            </div>
+            <button id="copy-all-button" class="button button-light" type="button">Copier tous les liens</button>
+          </div>
+          <ul id="links-list" class="links-list" aria-label="Liens secrets des participants"></ul>
+          <div class="organizer-footer">
+            <p><span aria-hidden="true">♧</span> Le site ne révèle aucune association. Gardez ces liens privés et envoyez chacun au bon destinataire.</p>
+            <button id="new-draw-button" class="text-button" type="button">Créer un nouveau tirage</button>
+          </div>
+        </section>
+
+        <section id="reveal-view" class="reveal-view" aria-labelledby="reveal-title" hidden>
+          <div class="reveal-card">
+            <div class="reveal-star" aria-hidden="true">✳</div>
+            <p class="reveal-kicker">TON SECRET SANTA</p>
+            <h1 id="reveal-title">Chut… c’est ton secret.</h1>
+            <p id="reveal-intro" class="reveal-intro"></p>
+            <button id="reveal-button" class="button button-accent reveal-button" type="button">Découvrir mon tirage <span aria-hidden="true">✦</span></button>
+            <div id="reveal-result" class="reveal-result" hidden>
+              <p>Tu offres un cadeau à…</p>
+              <div id="recipient-name" class="recipient-name"></div>
+              <div id="reveal-rules" class="reveal-rules"></div>
+            </div>
+            <p class="reveal-reminder">Garde le secret jusqu’au grand jour 🤫</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Fait avec un peu de magie <span aria-hidden="true">✦</span></span>
+        <span>Un tirage secret, des souvenirs en cadeau.</span>
+      </footer>
+    </div>
+  </body>
+</html>
