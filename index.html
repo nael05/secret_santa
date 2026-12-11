@@ -31,7 +31,25 @@
 
         <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-        <section id="organizer-view" class="dashboard" aria-label="Gestion des événements">
+        <section id="admin-login" class="card admin-login" aria-labelledby="admin-login-title" hidden>
+          <div class="card-heading">
+            <div class="step-number" aria-hidden="true">⌑</div>
+            <div>
+              <h2 id="admin-login-title">Administration protégée</h2>
+              <p>Entrez le code administrateur pour gérer les tirages.</p>
+            </div>
+          </div>
+          <form id="admin-login-form">
+            <label for="admin-password">Code administrateur</label>
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+            <button id="admin-login-button" class="button button-dark" type="submit">Se connecter</button>
+          </form>
+        </section>
+
+        <section id="organizer-view" class="dashboard" aria-label="Gestion des événements" hidden>
+          <div class="admin-toolbar">
+            <button id="admin-logout-button" class="button button-light" type="button">Verrouiller l’administration</button>
+          </div>
           <div class="dashboard-grid">
             <section class="card people-card">
               <div class="card-heading">

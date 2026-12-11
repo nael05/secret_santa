@@ -842,6 +842,37 @@ input::placeholder {
   gap: 18px;
 }
 
+.admin-login {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.admin-login form {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-login label {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-login input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #e6e5dc;
+  border-radius: 6px;
+  padding: 0 12px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.admin-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.4fr);

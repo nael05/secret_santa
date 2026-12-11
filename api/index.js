@@ -3,16 +3,22 @@
 const crypto = require("node:crypto");
 const { neon } = require("@neondatabase/serverless");
 const {
+  adminSessionFromCookie,
+  adminSessionMatches,
   adminTokenMatches,
+  createAdminSessionToken,
   createAssignments,
   hashToken,
   participantToken,
   randomToken,
+  secretMatches,
   tokensMatch,
   validateText,
 } = require("../shared");
 
 const UUID_PATTERN = /^[0-9a-f-]{36}$/i;
+const ADMIN_SESSION_MAX_AGE_SECONDS = 12 * 60 * 60;
+const ADMIN_COOKIE_NAME = "secret_santa_admin";
 let sql;
 let schemaPromise;
 let signingKey;
@@ -101,6 +107,21 @@ function sendJson(response, statusCode, value) {
 
 function sendError(response, statusCode, message) {
   sendJson(response, statusCode, { error: message });
+}
+
+function setAdminCookie(response, value, maxAge) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  response.setHeader(
+    "Set-Cookie",
+    ADMIN_COOKIE_NAME + "=" + value + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + maxAge + secure,
+  );
+}
+
+function isAdminAuthenticated(request) {
+  return adminSessionMatches(
+    getSigningKey(),
+    adminSessionFromCookie(request.headers.cookie),
+  );
 }
 
 async function readJson(request) {
@@ -231,10 +252,44 @@ function validateEventDate(value) {
 
 async function handleApi(request, response, pathname) {
   const method = request.method;
+
+  if (pathname.startsWith("/api/admin/")) {
+    if (method === "POST" && pathname === "/api/admin/login") {
+      const body = await readJson(request);
+      if (!process.env.ADMIN_PASSWORD) throw new Error("Missing ADMIN_PASSWORD environment variable.");
+      const password = body && typeof body === "object" ? body.password : undefined;
+      if (!secretMatches(password, process.env.ADMIN_PASSWORD)) {
+        sendError(response, 401, "Le mot de passe administrateur est incorrect.");
+        return;
+      }
+      setAdminCookie(response, createAdminSessionToken(getSigningKey()), ADMIN_SESSION_MAX_AGE_SECONDS);
+      sendJson(response, 200, { authenticated: true });
+      return;
+    }
+
+    if (method === "GET" && pathname === "/api/admin/session") {
+      sendJson(response, 200, { authenticated: isAdminAuthenticated(request) });
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/admin/logout") {
+      setAdminCookie(response, "", 0);
+      sendJson(response, 200, { authenticated: false });
+      return;
+    }
+
+    sendError(response, 404, "API endpoint not found.");
+    return;
+  }
+
   const database = getDatabase();
   await ensureSchema();
 
   if (method === "POST" && pathname === "/api/organizers") {
+    if (!isAdminAuthenticated(request)) {
+      sendError(response, 401, "Connectez-vous pour accéder à l’administration.");
+      return;
+    }
     const adminToken = randomToken(32);
     const organizerId = crypto.randomUUID();
     await database`
@@ -247,6 +302,10 @@ async function handleApi(request, response, pathname) {
 
   const adminMatch = routeParams(pathname, /^\/api\/organizers\/([0-9a-f-]{36})(?:\/(participants|events))?$/i);
   if (adminMatch) {
+    if (!isAdminAuthenticated(request)) {
+      sendError(response, 401, "Connectez-vous pour accéder à l’administration.");
+      return;
+    }
     const organizerId = adminMatch[1];
     if (!await getOrganizer(organizerId, request)) {
       sendError(response, 401, "Organizer access is invalid. Create a new organizer session.");

@@ -3,6 +3,11 @@
 const ORGANIZER_KEY = "secret-santa-organizer-v1";
 const elements = {
   notice: document.querySelector("#notice"),
+  adminLogin: document.querySelector("#admin-login"),
+  adminLoginForm: document.querySelector("#admin-login-form"),
+  adminPassword: document.querySelector("#admin-password"),
+  adminLoginButton: document.querySelector("#admin-login-button"),
+  adminLogoutButton: document.querySelector("#admin-logout-button"),
   organizerView: document.querySelector("#organizer-view"),
   revealView: document.querySelector("#reveal-view"),
   participantForm: document.querySelector("#participant-form"),
@@ -328,6 +333,37 @@ async function handleCopyAll() {
   }
 }
 
+async function handleAdminLogin(event) {
+  event.preventDefault();
+  hideNotice();
+  elements.adminLoginButton.disabled = true;
+  try {
+    await apiRequest("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ password: elements.adminPassword.value }),
+    });
+    elements.adminPassword.value = "";
+    elements.adminLogin.hidden = true;
+    elements.organizerView.hidden = false;
+    await initializeOrganizer();
+  } catch (error) {
+    showNotice(error.message);
+  } finally {
+    elements.adminLoginButton.disabled = false;
+  }
+}
+
+async function handleAdminLogout() {
+  try {
+    await apiRequest("/api/admin/logout", { method: "POST" });
+    elements.organizerView.hidden = true;
+    elements.adminLogin.hidden = false;
+    elements.adminPassword.focus();
+  } catch (error) {
+    showNotice(error.message);
+  }
+}
+
 function appendRevealRules(container, event) {
   const rules = [];
   if (event.date) {
@@ -477,16 +513,27 @@ async function initialize() {
   try {
     if (window.location.hash.startsWith("#participant=")) {
       elements.organizerView.hidden = true;
+      elements.adminLogin.hidden = true;
       await openParticipantLink();
       return;
     }
+    const session = await apiRequest("/api/admin/session");
+    if (!session.authenticated) {
+      elements.adminLogin.hidden = false;
+      return;
+    }
+    elements.adminLogin.hidden = true;
+    elements.organizerView.hidden = false;
     await initializeOrganizer();
   } catch (error) {
     elements.organizerView.hidden = true;
+    elements.adminLogin.hidden = false;
     showNotice(error.message || "Impossible de charger l’application.");
   }
 }
 
+elements.adminLoginForm.addEventListener("submit", handleAdminLogin);
+elements.adminLogoutButton.addEventListener("click", handleAdminLogout);
 elements.participantForm.addEventListener("submit", handleAddParticipant);
 elements.eventForm.addEventListener("submit", handleCreateEvent);
 function addRule() {

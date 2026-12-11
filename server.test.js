@@ -7,9 +7,20 @@ const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
 const { after, test } = require("node:test");
+const { adminSessionMatches, createAdminSessionToken } = require("./shared");
 
 let server;
 let dataDirectory;
+
+test("admin sessions are signed and expire after twelve hours", function () {
+  const signingKey = Buffer.alloc(32, 7);
+  const issuedAt = Date.now();
+  const token = createAdminSessionToken(signingKey, issuedAt);
+
+  assert.equal(adminSessionMatches(signingKey, token, issuedAt + 12 * 60 * 60 * 1000), true);
+  assert.equal(adminSessionMatches(signingKey, token + "x", issuedAt), false);
+  assert.equal(adminSessionMatches(signingKey, token, issuedAt + 12 * 60 * 60 * 1000 + 1), false);
+});
 
 after(async function () {
   if (server && server.exitCode === null) {
@@ -35,7 +46,7 @@ async function getAvailablePort() {
 async function requestJson(baseUrl, route, options) {
   const response = await fetch(baseUrl + route, options);
   const body = await response.json();
-  return { status: response.status, body: body };
+  return { status: response.status, body: body, setCookie: response.headers.get("set-cookie") };
 }
 
 test("organizer links remain stable and show all current and future event draws", async function () {
@@ -43,7 +54,11 @@ test("organizer links remain stable and show all current and future event draws"
   const port = await getAvailablePort();
   const baseUrl = "http://127.0.0.1:" + port;
   server = spawn(process.execPath, [path.join(__dirname, "server.js")], {
-    env: Object.assign({}, process.env, { DATA_DIR: dataDirectory, PORT: String(port) }),
+    env: Object.assign({}, process.env, {
+      ADMIN_PASSWORD: "na123",
+      DATA_DIR: dataDirectory,
+      PORT: String(port),
+    }),
     stdio: ["ignore", "pipe", "pipe"],
   });
   let serverOutput = "";
@@ -65,15 +80,43 @@ test("organizer links remain stable and show all current and future event draws"
   }
   assert.equal(ready, true, "server should start");
 
-  const created = await requestJson(baseUrl, "/api/organizers", {
+  const unauthenticatedOrganizer = await requestJson(baseUrl, "/api/organizers", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(unauthenticatedOrganizer.status, 401);
+
+  const invalidLogin = await requestJson(baseUrl, "/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "incorrect" }),
+  });
+  assert.equal(invalidLogin.status, 401);
+
+  const login = await requestJson(baseUrl, "/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "na123" }),
+  });
+  assert.equal(login.status, 200);
+  assert.match(login.setCookie, /secret_santa_admin=.*HttpOnly.*SameSite=Strict/);
+  const adminCookie = login.setCookie.split(";")[0];
+  const session = await requestJson(baseUrl, "/api/admin/session", {
+    headers: { Cookie: adminCookie },
+  });
+  assert.deepEqual(session.body, { authenticated: true });
+
+  const created = await requestJson(baseUrl, "/api/organizers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: adminCookie },
     body: "{}",
   });
   assert.equal(created.status, 201);
   const organizerId = created.body.organizerId;
   const headers = {
     Authorization: "Bearer " + created.body.adminToken,
+    Cookie: adminCookie,
     "Content-Type": "application/json",
   };
   const organizerPath = "/api/organizers/" + organizerId;
@@ -158,6 +201,18 @@ test("organizer links remain stable and show all current and future event draws"
     headers: { Authorization: "Bearer invalid-token" },
   });
   assert.equal(unauthorized.status, 401);
+
+  const publicParticipantAccess = await requestJson(baseUrl, participantPath);
+  assert.equal(publicParticipantAccess.status, 200);
+
+  await requestJson(baseUrl, "/api/admin/logout", {
+    method: "POST",
+    headers: { Cookie: adminCookie },
+  });
+  const lockedOrganizer = await requestJson(baseUrl, organizerPath, {
+    headers: { Authorization: headers.Authorization },
+  });
+  assert.equal(lockedOrganizer.status, 401);
 
   const storedFiles = await fs.readdir(dataDirectory);
   assert.ok(storedFiles.includes("server.key"));

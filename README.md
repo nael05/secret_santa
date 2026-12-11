@@ -33,6 +33,7 @@ The app creates its database tables automatically on the first API request.
 | --- | --- |
 | `DATABASE_URL` | The Neon Postgres connection string |
 | `PARTICIPANT_SIGNING_KEY` | A new random key generated with the command below |
+| `ADMIN_PASSWORD` | The password used to unlock the organizer area |
 
 Generate a signing key locally with Node.js:
 
@@ -43,6 +44,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 Keep the signing key private and do not change it after participants have received their links. Changing or losing it invalidates existing participant links.
 
 4. Deploy the project and open its HTTPS URL.
+
+The organizer area is protected by `ADMIN_PASSWORD`; participant links remain public. Set the password in Vercel's project environment settings, not in source code. Use a unique, strong passphrase for a public deployment; a short password such as `na123` is easy to guess. Admin sessions are stored in an HTTP-only cookie and expire after 12 hours.
 
 Vercel uses Neon for all deployed organizer, participant, event, and assignment data. The local file-based server is only for local development; it does not share data with the Vercel deployment.
 
@@ -56,6 +59,7 @@ npm start
 ```
 
 Open <http://localhost:3000>. Local data and the local link-signing key are saved outside the project folder in `secret-santa-data`. To use another location, set `DATA_DIR` before starting the server.
+Set `ADMIN_PASSWORD` in the same shell before running `npm start`.
 
 Run the automated tests with:
 
