@@ -7,10 +7,10 @@
     "start": "node server.js",
     "test": "node --test"
   },
-  "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
-  },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "postgres": "^4.3.0"
   }
 }

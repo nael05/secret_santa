@@ -1,7 +1,8 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { neon } = require("@neondatabase/serverless");
+const postgresModule = require("postgres");
+const postgres = postgresModule.default || postgresModule;
 const {
   adminSessionFromCookie,
   adminSessionMatches,
@@ -27,7 +28,12 @@ function getDatabase() {
   if (!process.env.DATABASE_URL) {
     throw new Error("Missing DATABASE_URL environment variable.");
   }
-  if (!sql) sql = neon(process.env.DATABASE_URL);
+  if (!sql) {
+    sql = postgres(process.env.DATABASE_URL, {
+      prepare: false,
+      ssl: "require",
+    });
+  }
   return sql;
 }
 
@@ -383,8 +389,8 @@ async function handleApi(request, response, pathname) {
 
       const eventId = crypto.randomUUID();
       const assignments = createAssignments(selectedParticipants);
-      const queries = [
-        database`
+      await database.begin(async function (tx) {
+        await tx`
           INSERT INTO events (id, organizer_id, name, theme, budget, event_date, rules)
           VALUES (
             ${eventId},
@@ -395,15 +401,14 @@ async function handleApi(request, response, pathname) {
             ${date},
             ${JSON.stringify(rules.map(function (rule) { return rule.trim(); }))}::jsonb
           )
-        `,
-      ];
-      assignments.forEach(function (assignment) {
-        queries.push(database`
-          INSERT INTO event_assignments (organizer_id, event_id, participant_id, recipient_id)
-          VALUES (${organizerId}, ${eventId}, ${assignment.giverId}, ${assignment.recipientId})
-        `);
+        `;
+        for (const assignment of assignments) {
+          await tx`
+            INSERT INTO event_assignments (organizer_id, event_id, participant_id, recipient_id)
+            VALUES (${organizerId}, ${eventId}, ${assignment.giverId}, ${assignment.recipientId})
+          `;
+        }
       });
-      await database.transaction(queries);
       sendJson(response, 201, await organizerResponse(organizerId));
       return;
     }
