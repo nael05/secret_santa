@@ -103,6 +103,19 @@ async function ensureSchema() {
   await schemaPromise;
 }
 
+function parseRules(rules) {
+  if (Array.isArray(rules)) return rules;
+  if (typeof rules === "string") {
+    try {
+      const parsed = JSON.parse(rules);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 function sendJson(response, statusCode, value) {
   response.statusCode = statusCode;
   response.setHeader("Cache-Control", "no-store");
@@ -224,7 +237,7 @@ async function organizerResponse(organizerId) {
         theme: event.theme,
         budget: event.budget,
         date: event.date || "",
-        rules: event.rules,
+        rules: parseRules(event.rules),
         participantIds: participantIdsByEvent.get(event.id) || [],
       };
     }),
@@ -442,7 +455,7 @@ async function handleApi(request, response, pathname) {
           theme: event.theme,
           budget: event.budget,
           date: event.date || "",
-          rules: event.rules,
+          rules: parseRules(event.rules),
         };
       }),
     });
