@@ -1,14 +1,15 @@
 :root {
   color-scheme: light;
-  --ink: #1e302b;
-  --muted: #7d8580;
-  --paper: #f7f5ef;
-  --card: #fffefa;
-  --line: #e9e6dd;
-  --green: #163f34;
-  --green-soft: #e8eee8;
-  --red: #bf5446;
-  --red-dark: #a94236;
+  --ink: #1b2d24;
+  --muted: #66756d;
+  --paper: #fbf6ec;
+  --card: #fffdf8;
+  --line: #eadfcd;
+  --green: #14452f;
+  --green-soft: #e6f0ea;
+  --red: #b92b27;
+  --red-dark: #8e1e1b;
+  --gold: #c9963b;
   --serif: "Playfair Display", Georgia, serif;
   --sans: "DM Sans", "Segoe UI", sans-serif;
 }
@@ -18,15 +19,36 @@
 }
 
 body {
+  position: relative;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  padding-top: 6px;
   background:
-    radial-gradient(ellipse at 50% 0, rgba(225, 232, 220, 0.46), transparent 38rem),
+    radial-gradient(ellipse at 18% 0, rgba(185, 43, 39, 0.08), transparent 34rem),
+    radial-gradient(ellipse at 82% 4%, rgba(20, 69, 47, 0.1), transparent 34rem),
+    radial-gradient(ellipse at 50% 0, rgba(201, 150, 59, 0.12), transparent 40rem),
     var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 14px,
+    #fffdf8 14px 22px,
+    var(--green) 22px 36px,
+    var(--gold) 36px 42px
+  );
 }
 
 button,
@@ -152,9 +174,9 @@ input:focus-visible {
 .card,
 .draw-card,
 .reveal-card {
-  border: 1px solid rgba(36, 54, 46, 0.07);
-  border-radius: 12px;
-  box-shadow: 0 8px 26px rgba(41, 52, 42, 0.04);
+  border: 1px solid rgba(201, 150, 59, 0.24);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(45, 34, 20, 0.06);
 }
 
 .card {
@@ -727,8 +749,10 @@ input::placeholder {
 .reveal-card {
   padding: 36px 34px 29px;
   background:
-    radial-gradient(ellipse at 50% 0, rgba(227, 236, 220, 0.8), transparent 25rem),
+    radial-gradient(ellipse at 50% 0, rgba(201, 150, 59, 0.18), transparent 26rem),
+    radial-gradient(ellipse at 50% 100%, rgba(185, 43, 39, 0.06), transparent 24rem),
     var(--card);
+  border: 2px solid rgba(201, 150, 59, 0.38);
   text-align: center;
 }
 
@@ -766,10 +790,10 @@ input::placeholder {
 
 .reveal-result {
   margin-top: 23px;
-  padding: 18px;
-  border: 1px dashed #d9dfd1;
-  border-radius: 8px;
-  background: #f5f7f1;
+  padding: 20px;
+  border: 2px dashed rgba(201, 150, 59, 0.55);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff9ee 0%, #f9f3e4 100%);
   animation: appear 280ms ease-out;
 }
 
